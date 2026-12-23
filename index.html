@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0e1016">
+<link rel="manifest" href="./manifest.webmanifest">
 <meta name="description" content="تطبيق بومودورو بالعربية: ركّز 25 دقيقة، خذ استراحة 5 دقائق، تتبّع جلساتك وسلسلة التزامك، واكتب إنجازك اليومي.">
 <title>ركّز الآن | ودّع التسويف</title>
 <style>
@@ -931,5 +932,6 @@
 })();
 </script>
 
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'))</script>
 </body>
 </html>
