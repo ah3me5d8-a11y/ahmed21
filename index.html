@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0e1016">
+<meta name="description" content="تطبيق بومودورو بالعربية: ركّز 25 دقيقة، خذ استراحة 5 دقائق، تتبّع جلساتك وسلسلة التزامك، واكتب إنجازك اليومي.">
+<title>ركّز الآن | ودّع التسويف</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #0e1016; }
+</style>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+  html { color-scheme: dark; }
+  .fa-app, .fa-app * { box-sizing: border-box; }
+  .fa-app {
+    --fa-bg: #0e1016;
+    --fa-card: #171b24;
+    --fa-card-2: #1c212d;
+    --fa-border: rgba(255,255,255,.09);
+    --fa-text: #f5f1ea;
+    --fa-muted: #a8aebc;
+    --fa-orange: #ff8a2a;
+    --fa-orange-2: #f97316;
+    --fa-green: #34d399;
+    font-family: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+    background:
+      radial-gradient(700px 420px at 50% -80px, rgba(249,115,22,.22), transparent 65%),
+      linear-gradient(180deg, #11141c 0%, var(--fa-bg) 320px);
+    color: var(--fa-text);
+    min-height: 100vh;
+    padding: 22px 16px 40px;
+    text-align: right;
+    line-height: 1.55;
+  }
+  .fa-wrap { max-width: 560px; margin: 0 auto; }
+  .fa-header { text-align: center; margin-bottom: 18px; }
+  .fa-logo {
+    width: 58px; height: 58px; margin: 4px auto 10px;
+    display: grid; place-items: center;
+    background: linear-gradient(145deg, #ff9a3d, #ea580c);
+    border-radius: 18px;
+    box-shadow: 0 12px 32px rgba(249,115,22,.35);
+  }
+  .fa-logo svg { width: 32px; height: 32px; }
+  .fa-app h1 {
+    margin: 0; font-size: clamp(30px, 8vw, 42px); font-weight: 900; line-height: 1.25;
+  }
+  .fa-app h1 .fa-accent { color: var(--fa-orange); }
+  .fa-subtitle { margin: 6px 0 0; color: var(--fa-muted); font-size: clamp(15px, 4vw, 18px); font-weight: 600; }
+  .fa-card {
+    background: linear-gradient(180deg, var(--fa-card-2), var(--fa-card));
+    border: 1px solid var(--fa-border);
+    border-radius: 22px;
+    padding: 20px 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 18px 40px rgba(0,0,0,.35);
+  }
+  .fa-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .fa-stat {
+    background: linear-gradient(180deg, var(--fa-card-2), var(--fa-card));
+    border: 1px solid var(--fa-border);
+    border-radius: 20px;
+    padding: 16px 12px;
+    text-align: center;
+    box-shadow: 0 14px 30px rgba(0,0,0,.3);
+  }
+  .fa-stat-icon { display: flex; justify-content: center; margin-bottom: 4px; color: var(--fa-orange); }
+  .fa-stat-icon svg { width: 22px; height: 22px; }
+  .fa-stat-num { font-size: clamp(30px, 9vw, 40px); font-weight: 900; line-height: 1.15; color: #fff; }
+  .fa-stat-label { color: var(--fa-muted); font-weight: 700; font-size: 15px; }
+  .fa-mode-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin: 0 auto 6px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: rgba(249,115,22,.14);
+    border: 1px solid rgba(249,115,22,.45);
+    color: #ffb37a;
+    font-weight: 800; font-size: 15px;
+  }
+  .fa-mode-chip .fa-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--fa-orange); }
+  .fa-app.is-break .fa-mode-chip { background: rgba(52,211,153,.12); border-color: rgba(52,211,153,.45); color: #6ee7b7; }
+  .fa-app.is-break .fa-mode-chip .fa-dot { background: var(--fa-green); }
+  .fa-app.is-running .fa-mode-chip .fa-dot { animation: faPulse 1.4s ease-in-out infinite; }
+  @keyframes faPulse { 0%,100% { opacity: 1; transform: scale(1);} 50% { opacity: .35; transform: scale(.7);} }
+  .fa-timer-head { text-align: center; }
+  .fa-current-task {
+    margin: 4px auto 2px; max-width: 440px;
+    color: #ffd9b8; font-weight: 800; font-size: clamp(16px, 4.5vw, 19px);
+    overflow-wrap: anywhere;
+  }
+  .fa-current-task .fa-current-label { color: var(--fa-muted); font-weight: 700; font-size: 14px; }
+  .fa-ring-wrap {
+    position: relative;
+    width: min(70vw, 272px);
+    aspect-ratio: 1 / 1;
+    margin: 14px auto 6px;
+  }
+  .fa-ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
+  .fa-ring-bg { fill: none; stroke: rgba(255,255,255,.09); stroke-width: 11; }
+  .fa-ring-progress {
+    fill: none; stroke: var(--fa-orange); stroke-width: 11; stroke-linecap: round;
+    transition: stroke-dashoffset .25s linear, stroke .3s ease;
+  }
+  .fa-app.is-break .fa-ring-progress { stroke: var(--fa-green); }
+  .fa-timer-center {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 18px; text-align: center;
+  }
+  .fa-time {
+    font-size: clamp(52px, 15vw, 68px);
+    font-weight: 900; line-height: 1.1; color: #fff;
+    direction: ltr; unicode-bidi: embed;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 1px;
+  }
+  .fa-timer-sub { color: var(--fa-muted); font-weight: 700; font-size: clamp(14px, 4vw, 16px); margin-top: 2px; }
+  .fa-motivation {
+    margin: 12px auto 4px; max-width: 460px; text-align: center;
+    font-size: clamp(16px, 4.5vw, 19px); font-weight: 700; color: #ffe3c7;
+    min-height: 3.1em;
+    transition: opacity .3s ease;
+  }
+  .fa-motivation.fa-fade { opacity: 0; }
+  .fa-field-label { display: block; font-weight: 800; font-size: 17px; margin: 16px 0 8px; }
+  .fa-input {
+    width: 100%;
+    background: #10131b;
+    border: 1.5px solid var(--fa-border);
+    border-radius: 14px;
+    color: var(--fa-text);
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 600;
+    padding: 13px 15px;
+    outline: none;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .fa-input::placeholder { color: #6f7686; font-weight: 600; }
+  .fa-input:focus { border-color: var(--fa-orange); box-shadow: 0 0 0 4px rgba(249,115,22,.18); }
+  .fa-input:disabled { opacity: .55; }
+  .fa-app input[type="text"] { text-align: right; }
+  .fa-hint { color: var(--fa-muted); font-size: 14px; font-weight: 600; margin-top: 7px; }
+  .fa-error {
+    color: #ffb4a2; background: rgba(239,68,68,.12);
+    border: 1px solid rgba(239,68,68,.4);
+    border-radius: 12px; padding: 9px 13px;
+    font-weight: 800; font-size: 15px; margin-top: 10px;
+  }
+  .fa-btn-row { display: flex; gap: 10px; margin-top: 16px; }
+  .fa-btn {
+    font-family: inherit; cursor: pointer;
+    border-radius: 15px; border: 1.5px solid transparent;
+    font-size: 18px; font-weight: 800;
+    padding: 13px 16px;
+    transition: transform .12s ease, filter .15s ease, background .15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .fa-btn:active { transform: scale(.97); }
+  .fa-btn-primary {
+    flex: 1.6;
+    background: linear-gradient(180deg, #ff9a3d, #f97316);
+    color: #1c1206;
+    box-shadow: 0 12px 26px rgba(249,115,22,.35);
+  }
+  .fa-btn-primary:hover { filter: brightness(1.07); }
+  .fa-btn-primary.is-pause { background: #2a3040; color: #ffd9b8; border-color: rgba(255,138,42,.55); box-shadow: none; }
+  .fa-btn-ghost { flex: 1; background: transparent; color: var(--fa-text); border-color: var(--fa-border); }
+  .fa-btn-ghost:hover { border-color: rgba(255,255,255,.3); }
+  .fa-sound-note { text-align: center; color: var(--fa-muted); font-size: 13.5px; font-weight: 600; margin-top: 9px; }
+  .fa-bell-row { margin-top: 12px; }
+  .fa-bell-btn {
+    width: 100%;
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    font-family: inherit; font-size: 16.5px; font-weight: 800;
+    color: #ffb37a; background: rgba(249,115,22,.1);
+    border: 1.5px solid rgba(249,115,22,.5); border-radius: 14px;
+    padding: 11px 16px; cursor: pointer;
+    transition: transform .12s ease, background .15s ease, filter .15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .fa-bell-btn:hover { background: rgba(249,115,22,.18); filter: brightness(1.06); }
+  .fa-bell-btn:active { transform: scale(.98); }
+  .fa-bell-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+  .fa-bell-btn.fa-ringing svg { animation: faBellRing .9s ease-in-out 3; transform-origin: top center; }
+  @keyframes faBellRing {
+    0%,100% { transform: rotate(0deg); }
+    20% { transform: rotate(16deg); }
+    40% { transform: rotate(-13deg); }
+    60% { transform: rotate(9deg); }
+    80% { transform: rotate(-6deg); }
+  }
+  .fa-app h2 { margin: 0 0 4px; font-size: clamp(20px, 5.5vw, 24px); font-weight: 900; }
+  .fa-section-sub { color: var(--fa-muted); font-size: 14.5px; font-weight: 600; margin: 0 0 14px; }
+  .fa-todo-form { display: flex; gap: 9px; }
+  .fa-todo-form .fa-input { flex: 1; min-width: 0; }
+  .fa-add-btn {
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #ff9a3d, #f97316);
+    color: #1c1206; border: none; border-radius: 14px;
+    font-family: inherit; font-size: 17px; font-weight: 900;
+    padding: 0 22px; cursor: pointer; min-height: 52px;
+    box-shadow: 0 10px 22px rgba(249,115,22,.3);
+    transition: transform .12s ease, filter .15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .fa-add-btn:hover { filter: brightness(1.07); }
+  .fa-add-btn:active { transform: scale(.96); }
+  .fa-todo-list { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+  .fa-todo-item {
+    display: flex; align-items: center; gap: 11px;
+    background: #10131b; border: 1px solid var(--fa-border);
+    border-radius: 14px; padding: 10px 13px;
+  }
+  .fa-todo-check {
+    appearance: none; -webkit-appearance: none;
+    position: relative;
+    width: 26px; height: 26px; flex-shrink: 0;
+    border-radius: 8px; border: 2px solid rgba(255,255,255,.3);
+    background: transparent; cursor: pointer; position: relative;
+    transition: background .15s ease, border-color .15s ease;
+    margin: 0;
+  }
+  .fa-todo-check:checked {
+    background-color: var(--fa-orange); border-color: var(--fa-orange);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c1206' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 15px 15px;
+  }
+  .fa-todo-text { flex: 1; font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+  .fa-todo-item.is-done .fa-todo-text { color: var(--fa-muted); text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: rgba(249,115,22,.7); }
+  .fa-todo-delete {
+    flex-shrink: 0; width: 36px; height: 36px;
+    display: grid; place-items: center;
+    background: transparent; border: none; border-radius: 10px;
+    color: #8b93a5; cursor: pointer; padding: 0;
+    transition: color .15s ease, background .15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .fa-todo-delete:hover { color: #ff9d8a; background: rgba(239,68,68,.12); }
+  .fa-todo-delete svg { width: 17px; height: 17px; }
+  .fa-empty { color: var(--fa-muted); font-weight: 700; font-size: 15.5px; text-align: center; padding: 18px 8px 6px; }
+  .fa-todo-count { color: var(--fa-orange); font-weight: 800; font-size: 14.5px; margin-top: 10px; }
+  .fa-journal-date { color: var(--fa-orange); font-weight: 800; font-size: 14.5px; margin-bottom: 10px; }
+  .fa-saved-note { color: #7ee2b8; font-size: 13.5px; font-weight: 700; margin-top: 8px; opacity: 0; transition: opacity .3s ease; min-height: 1.4em; }
+  .fa-saved-note.fa-show { opacity: 1; }
+  .fa-footer-note { text-align: center; color: var(--fa-muted); font-size: 14px; font-weight: 600; padding: 2px 10px 0; }
+  .fa-shake { animation: faShake .38s ease; }
+  @keyframes faShake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); }
+    40% { transform: translateX(7px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+  @media (max-width: 380px) {
+    .fa-app { padding: 16px 11px 34px; }
+    .fa-card { padding: 16px 13px; border-radius: 18px; }
+    .fa-btn { font-size: 16.5px; padding: 12px 10px; }
+  }
+</style>
+
+<div class="fa-app" id="faApp" dir="rtl" lang="ar">
+  <div class="fa-wrap">
+
+    <header class="fa-header">
+      <div class="fa-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1c1206" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.6 2"/><path d="M9.5 2.5h5"/></svg>
+      </div>
+      <h1>ركّز <span class="fa-accent">الآن</span></h1>
+      <p class="fa-subtitle">25 دقيقة تركيز… ثم 5 دقائق راحة. بدون تسويف.</p>
+    </header>
+
+    <div class="fa-stats">
+      <div class="fa-stat">
+        <div class="fa-stat-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>
+        </div>
+        <div class="fa-stat-num" id="sessionsTodayEl">0</div>
+        <div class="fa-stat-label">جلسات اليوم</div>
+      </div>
+      <div class="fa-stat">
+        <div class="fa-stat-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.7 1.8c.5 3.9-1.7 5.6-3 7.2-1 1.2-1.7 2.3-1.7 3.8a4.6 4.6 0 0 0 9.2 0c0-1.4-.6-2.6-1.3-3.7-.3 1-.9 1.7-1.8 2.1.4-3.2-.3-6.6-1.4-9.4zM12 22.2a6.9 6.9 0 0 1-6.9-6.9c0-2.5 1.2-4.4 2.6-6.1C9.2 7.3 11 5.4 11.6 2.6c2.4 1.6 3.9 4 4.5 6.7.6-.9 1-2 1.1-3.3 2 1.9 3.1 4.4 3.1 7A8.3 8.3 0 0 1 12 22.2z" transform="scale(.92) translate(1 0.4)"/></svg>
+        </div>
+        <div class="fa-stat-num"><span id="streakDaysEl">0</span> <span style="font-size:19px;color:var(--fa-muted);">يوم</span></div>
+        <div class="fa-stat-label">سلسلة الالتزام</div>
+      </div>
+    </div>
+
+    <section class="fa-card" aria-label="مؤقّت بومودورو">
+      <div class="fa-timer-head">
+        <span class="fa-mode-chip" id="modeChipEl"><span class="fa-dot"></span><span id="modeChipTextEl">وقت التركيز</span></span>
+        <div class="fa-current-task" id="currentTaskEl" hidden><span class="fa-current-label">مهمة الآن:</span> <span id="currentTaskTextEl"></span></div>
+      </div>
+
+      <div class="fa-ring-wrap">
+        <svg viewBox="0 0 260 260" aria-hidden="true">
+          <circle class="fa-ring-bg" cx="130" cy="130" r="118"></circle>
+          <circle class="fa-ring-progress" id="ringProgressEl" cx="130" cy="130" r="118"></circle>
+        </svg>
+        <div class="fa-timer-center">
+          <div class="fa-time" id="timeDisplayEl">25:00</div>
+          <div class="fa-timer-sub" id="timerSubEl">25 دقيقة من التركيز على مهمة واحدة</div>
+        </div>
+      </div>
+
+      <p class="fa-motivation" id="motivationEl" aria-live="polite">خطوة واحدة واضحة الآن، و25 دقيقة فقط. ابدأ، وستندهش مما تنجزه.</p>
+
+      <label class="fa-field-label" for="taskInputEl">ما مهمتك الواضحة الواحدة؟</label>
+      <input class="fa-input" id="taskInputEl" type="text" maxlength="120" autocomplete="off"
+             placeholder="مثال: أكتب مقدمة التقرير حتى النهاية">
+      <div class="fa-hint">اكتب مهمة واحدة محددة قابلة للإنهاء، ثم ابدأ الجلسة. مهمة واحدة فقط لكل جلسة.</div>
+      <div class="fa-error" id="taskErrorEl" hidden>اكتب مهمتك الواضحة أولاً، ثم اضغط ابدأ. جلسة بدون مهمة واضحة = وقت ضائع.</div>
+
+      <div class="fa-btn-row">
+        <button class="fa-btn fa-btn-primary" id="startPauseBtnEl" type="button">ابدأ التركيز</button>
+        <button class="fa-btn fa-btn-ghost" id="resetBtnEl" type="button">إعادة ضبط</button>
+      </div>
+      <div class="fa-bell-row">
+        <button class="fa-bell-btn" id="bellPreviewBtnEl" type="button" aria-label="اسمع صوت الجرس">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span>اسمع صوت الجرس</span>
+        </button>
+      </div>
+      <div class="fa-sound-note">نفس صوت الجرس ده هيشتغل تلقائياً عند انتهاء كل جلسة واستراحة.</div>
+    </section>
+
+    <section class="fa-card" aria-label="قائمة المهام">
+      <h2>قائمة مهامي الصغيرة</h2>
+      <p class="fa-section-sub">مهام صغيرة تُنجز اليوم. أضف مهمة، وعند إنجازها ضع علامة صح.</p>
+      <form class="fa-todo-form" id="todoFormEl">
+        <input class="fa-input" id="todoInputEl" type="text" maxlength="120" autocomplete="off"
+               placeholder="أضف مهمة صغيرة جديدة…" aria-label="مهمة جديدة">
+        <button class="fa-add-btn" id="addTodoBtnEl" type="submit">أضف</button>
+      </form>
+      <ul class="fa-todo-list" id="todoListEl"></ul>
+      <div class="fa-empty" id="todoEmptyEl">لا مهام بعد. أضف أول مهمة صغيرة وابدأ بإنجازها اليوم.</div>
+      <div class="fa-todo-count" id="todoCountEl" hidden></div>
+    </section>
+
+    <section class="fa-card" aria-label="مذكرة اليوم">
+      <h2>ماذا أنجزت اليوم؟</h2>
+      <p class="fa-section-sub">سطر واحد فقط عن إنجازك اليوم. كتابته تجعلك ترى تقدمك بعيونك.</p>
+      <div class="fa-journal-date" id="journalDateEl"></div>
+      <input class="fa-input" id="journalInputEl" type="text" maxlength="220" autocomplete="off"
+             placeholder="اليوم أنجزت…">
+      <div class="fa-saved-note" id="journalSavedEl">تم الحفظ تلقائياً على جهازك</div>
+    </section>
+
+    <p class="fa-footer-note">كل بياناتك تُحفظ محلياً على هذا الجهاز فقط، وتبقى حتى بعد إغلاق الصفحة.<br>القاعدة الذهبية: مهمة واحدة واضحة، 25 دقيقة، ثم استراحة.</p>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "focusApp.v1";
+  var WORK_SECONDS = 25 * 60;
+  var BREAK_SECONDS = 5 * 60;
+  var RING_R = 118;
+  var RING_C = 2 * Math.PI * RING_R;
+  var DEFAULT_TITLE = document.title;
+
+  var MOTIVATIONS = [
+    "أنجزت جلسة كاملة. عقلك بدأ يثق أنك تبدأ فعلاً وتنهي.",
+    "25 دقيقة انتهت، وأنت لم تتوقف. هكذا تُبنى العادات القوية.",
+    "كل جلسة تكملها اليوم هي دليل جديد أن التسويف يضعف أمام خطوة واحدة واضحة.",
+    "رائع! خذ استراحتك بلا ذنب، فقد كسبتها بتركيز حقيقي.",
+    "لا تحتاج حماساً يدوم طوال اليوم، تحتاج فقط أن تبدأ الجلسة التالية.",
+    "أنت الآن تبني سلسلتك جلسةً بعد جلسة. حافظ على الإيقاع.",
+    "الانتباه عضلة، وكل مرة تركز فيها 25 دقيقة تقوّيها أكثر.",
+    "عمل صغير مكتمل أثمن من نية كبيرة مؤجلة. واصل.",
+    "لاحظ الفرق: قبل الجلسة كنت متردداً، والآن صار لديك إنجاز حقيقي.",
+    "استرخِ الآن، ثم عد بمهمة واحدة واضحة جديدة.",
+    "كل دقيقة تركيز اليوم تسرقها من وقت الضياع. استمر.",
+    "أكملت ما وعدت نفسك به. هذه الثقة هي وقود الغد.",
+    "الخطوة القادمة صغيرة دائماً: اكتب المهمة، اضغط ابدأ، وركّز.",
+    "انتصارك ليس في الكمال، بل في أنك بدأت مرة أخرى بعد كل توقف.",
+    "جلسة أخرى في رصيدك اليوم. التسويف يخسر، وأنت تكسب.",
+    "عندما تنتهي الاستراحة، تذكّر: 25 دقيقة فقط تفصلك عن إنجاز تالٍ.",
+    "أحسنت! عقلك وذاكرته سيشكرانك على هذا التركيز العميق.",
+    "يومك يتشكل من جلساتك. اجعل الجلسة التالية هدية لنفسك."
+  ];
+  var DEFAULT_MESSAGE = "خطوة واحدة واضحة الآن، و25 دقيقة فقط. ابدأ، وستندهش مما تنجزه.";
+
+  var appEl = document.getElementById("faApp");
+  var sessionsTodayEl = document.getElementById("sessionsTodayEl");
+  var streakDaysEl = document.getElementById("streakDaysEl");
+  var modeChipTextEl = document.getElementById("modeChipTextEl");
+  var currentTaskEl = document.getElementById("currentTaskEl");
+  var currentTaskTextEl = document.getElementById("currentTaskTextEl");
+  var ringProgressEl = document.getElementById("ringProgressEl");
+  var timeDisplayEl = document.getElementById("timeDisplayEl");
+  var timerSubEl = document.getElementById("timerSubEl");
+  var motivationEl = document.getElementById("motivationEl");
+  var taskInputEl = document.getElementById("taskInputEl");
+  var taskErrorEl = document.getElementById("taskErrorEl");
+  var startPauseBtnEl = document.getElementById("startPauseBtnEl");
+  var resetBtnEl = document.getElementById("resetBtnEl");
+  var bellPreviewBtnEl = document.getElementById("bellPreviewBtnEl");
+  var todoFormEl = document.getElementById("todoFormEl");
+  var todoInputEl = document.getElementById("todoInputEl");
+  var todoListEl = document.getElementById("todoListEl");
+  var todoEmptyEl = document.getElementById("todoEmptyEl");
+  var todoCountEl = document.getElementById("todoCountEl");
+  var journalDateEl = document.getElementById("journalDateEl");
+  var journalInputEl = document.getElementById("journalInputEl");
+  var journalSavedEl = document.getElementById("journalSavedEl");
+
+  ringProgressEl.style.strokeDasharray = String(RING_C);
+  ringProgressEl.style.strokeDashoffset = "0";
+
+  function todayKey(date) {
+    var d = date || new Date();
+    var m = ("0" + (d.getMonth() + 1)).slice(-2);
+    var day = ("0" + d.getDate()).slice(-2);
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+
+  function defaultData() {
+    return {
+      focusTask: "",
+      sessions: {},
+      todos: [],
+      journal: {},
+      motivationIndex: -1
+    };
+  }
+
+  function loadData() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultData();
+      var parsed = JSON.parse(raw);
+      var base = defaultData();
+      if (parsed && typeof parsed === "object") {
+        if (typeof parsed.focusTask === "string") base.focusTask = parsed.focusTask;
+        if (parsed.sessions && typeof parsed.sessions === "object") base.sessions = parsed.sessions;
+        if (Array.isArray(parsed.todos)) base.todos = parsed.todos;
+        if (parsed.journal && typeof parsed.journal === "object") base.journal = parsed.journal;
+        if (typeof parsed.motivationIndex === "number") base.motivationIndex = parsed.motivationIndex;
+      }
+      return base;
+    } catch (e) {
+      return defaultData();
+    }
+  }
+
+  var data = loadData();
+  var knownDateKey = todayKey();
+
+  function saveData() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) { /* storage unavailable: app still works in-memory */ }
+  }
+
+  function computeStreak() {
+    var streak = 0;
+    var cursor = new Date();
+    if (!data.sessions[todayKey(cursor)]) {
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    while (data.sessions[todayKey(cursor)] > 0) {
+      streak += 1;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    return streak;
+  }
+
+  function renderStats() {
+    sessionsTodayEl.textContent = String(data.sessions[todayKey()] || 0);
+    streakDaysEl.textContent = String(computeStreak());
+  }
+
+  function showMotivation(text) {
+    motivationEl.classList.add("fa-fade");
+    window.setTimeout(function () {
+      motivationEl.textContent = text;
+      motivationEl.classList.remove("fa-fade");
+    }, 180);
+  }
+
+  function formatArabicDate(date) {
+    try {
+      return date.toLocaleDateString("ar", {
+        weekday: "long", day: "numeric", month: "long", year: "numeric"
+      });
+    } catch (e) {
+      return todayKey(date);
+    }
+  }
+
+  function renderJournalDate() {
+    journalDateEl.textContent = formatArabicDate(new Date());
+  }
+
+  /* ---------------- Timer state ---------------- */
+  var state = {
+    mode: "work",       // "work" | "break"
+    remaining: WORK_SECONDS,
+    running: false,
+    deadline: null,
+    tickId: null
+  };
+
+  function totalForMode(mode) {
+    return mode === "work" ? WORK_SECONDS : BREAK_SECONDS;
+  }
+
+  function formatTime(totalSeconds) {
+    var s = Math.max(0, Math.ceil(totalSeconds));
+    var m = Math.floor(s / 60);
+    var sec = s % 60;
+    return ("0" + m).slice(-2) + ":" + ("0" + sec).slice(-2);
+  }
+
+  function renderTimer() {
+    var total = totalForMode(state.mode);
+    var fraction = total > 0 ? state.remaining / total : 0;
+    fraction = Math.max(0, Math.min(1, fraction));
+    ringProgressEl.style.strokeDashoffset = String(RING_C * (1 - fraction));
+    timeDisplayEl.textContent = formatTime(state.remaining);
+
+    var isBreak = state.mode === "break";
+    appEl.classList.toggle("is-break", isBreak);
+    appEl.classList.toggle("is-running", state.running);
+    modeChipTextEl.textContent = isBreak ? "وقت الاستراحة" : "وقت التركيز";
+
+    if (isBreak) {
+      timerSubEl.textContent = state.running
+        ? "استراحة مستحقة: قف، تحرك، واشرب ماءً"
+        : "5 دقائق استراحة: قف، تحرك، واشرب ماءً";
+    } else if (state.running) {
+      timerSubEl.textContent = "أنت في جلسة التركيز… اترك كل شيء آخر جانباً";
+    } else if (state.remaining < WORK_SECONDS) {
+      timerSubEl.textContent = "متوقف مؤقتاً. تابع من حيث توقفت";
+    } else {
+      timerSubEl.textContent = "25 دقيقة من التركيز على مهمة واحدة";
+    }
+
+    if (state.running) {
+      startPauseBtnEl.textContent = "إيقاف مؤقت";
+      startPauseBtnEl.classList.add("is-pause");
+    } else if (state.remaining < total) {
+      startPauseBtnEl.textContent = "استئناف";
+      startPauseBtnEl.classList.remove("is-pause");
+    } else {
+      startPauseBtnEl.textContent = isBreak ? "ابدأ الاستراحة" : "ابدأ التركيز";
+      startPauseBtnEl.classList.remove("is-pause");
+    }
+
+    taskInputEl.disabled = state.running && state.mode === "work";
+
+    if (state.running) {
+      document.title = formatTime(state.remaining) + (isBreak ? " | استراحة" : " | تركيز");
+    } else {
+      document.title = DEFAULT_TITLE;
+    }
+  }
+
+  function renderCurrentTask() {
+    var text = (data.focusTask || "").trim();
+    currentTaskTextEl.textContent = text;
+    currentTaskEl.hidden = !text;
+  }
+
+  /* ---------------- Sound alert (WebAudio, no external file) ---------------- */
+  var audioCtx = null;
+  function ensureAudio() {
+    try {
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    } catch (e) { audioCtx = null; }
+  }
+
+  // Synthesized bell: inharmonic partials of a real bell + generated reverb.
+  // No audio file needed, and every session end plays this exact pattern.
+  function strikeBell(atTime, baseFreq, master) {
+    var partials = [
+      { ratio: 0.5, gain: 0.34, decay: 3.1 },   // hum tone (octave below)
+      { ratio: 1.0, gain: 0.85, decay: 2.5 },   // prime
+      { ratio: 1.19, gain: 0.42, decay: 1.5 },  // tierce (minor third)
+      { ratio: 1.5, gain: 0.38, decay: 1.7 },   // quint
+      { ratio: 2.0, gain: 0.55, decay: 1.3 },   // nominal
+      { ratio: 2.74, gain: 0.26, decay: 0.85 },
+      { ratio: 3.36, gain: 0.17, decay: 0.6 },
+      { ratio: 4.07, gain: 0.11, decay: 0.45 }
+    ];
+    partials.forEach(function (p) {
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = baseFreq * p.ratio;
+      gain.gain.setValueAtTime(0.0001, atTime);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, p.gain), atTime + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0001, atTime + p.decay);
+      osc.connect(gain);
+      gain.connect(master);
+      osc.start(atTime);
+      osc.stop(atTime + p.decay + 0.15);
+    });
+  }
+
+  function playAlert(fromPreview) {
+    ensureAudio();
+    if (audioCtx) {
+      try {
+        var master = audioCtx.createGain();
+        master.gain.value = 0.85;
+        var comp = audioCtx.createDynamicsCompressor();
+        comp.threshold.value = -16;
+        comp.knee.value = 22;
+        comp.ratio.value = 8;
+        comp.attack.value = 0.003;
+        comp.release.value = 0.24;
+        master.connect(comp);
+        comp.connect(audioCtx.destination);
+
+        // Light generated reverb so the bell feels like it is in a room.
+        var reverb = audioCtx.createConvolver();
+        var dur = 1.9;
+        var impulse = audioCtx.createBuffer(2, Math.floor(audioCtx.sampleRate * dur), audioCtx.sampleRate);
+        for (var ch = 0; ch < 2; ch++) {
+          var dataCh = impulse.getChannelData(ch);
+          for (var i = 0; i < dataCh.length; i++) {
+            dataCh[i] = (Math.random() * 2 - 1) * Math.exp(-3.2 * (i / dataCh.length));
+          }
+        }
+        reverb.buffer = impulse;
+        var wet = audioCtx.createGain();
+        wet.gain.value = 0.22;
+        master.connect(reverb);
+        reverb.connect(wet);
+        wet.connect(comp);
+
+        // ding - ding - ding - dooong : unmissable, also easy to preview.
+        var t0 = audioCtx.currentTime + 0.05;
+        strikeBell(t0, 659.25, master);
+        strikeBell(t0 + 0.46, 659.25, master);
+        strikeBell(t0 + 0.92, 659.25, master);
+        strikeBell(t0 + 1.42, 523.25, master);
+      } catch (e) { /* sound is best-effort */ }
+    }
+    if (!fromPreview) {
+      try {
+        if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 350]);
+      } catch (e) { /* ignore */ }
+    }
+  }
+
+  /* ---------------- Timer engine (deadline-based, tab-safe) ---------------- */
+  function stopTicking() {
+    if (state.tickId !== null) {
+      window.clearInterval(state.tickId);
+      state.tickId = null;
+    }
+  }
+
+  function tick() {
+    if (!state.running || !state.deadline) return;
+    state.remaining = (state.deadline - Date.now()) / 1000;
+    if (state.remaining <= 0) {
+      state.remaining = 0;
+      finishCurrentPhase();
+      return;
+    }
+    renderTimer();
+  }
+
+  function startTicking() {
+    stopTicking();
+    state.tickId = window.setInterval(tick, 120);
+  }
+
+  function startRunning() {
+    if (state.remaining <= 0) state.remaining = totalForMode(state.mode);
+    state.running = true;
+    state.deadline = Date.now() + state.remaining * 1000;
+    startTicking();
+    renderTimer();
+  }
+
+  function pauseRunning() {
+    if (state.deadline) {
+      state.remaining = Math.max(0, (state.deadline - Date.now()) / 1000);
+    }
+    state.running = false;
+    state.deadline = null;
+    stopTicking();
+    renderTimer();
+  }
+
+  function finishCurrentPhase() {
+    stopTicking();
+    state.running = false;
+    state.deadline = null;
+    playAlert();
+
+    if (state.mode === "work") {
+      var key = todayKey();
+      data.sessions[key] = (data.sessions[key] || 0) + 1;
+      data.motivationIndex = (data.motivationIndex + 1) % MOTIVATIONS.length;
+      if (data.motivationIndex < 0) data.motivationIndex = 0;
+      saveData();
+      renderStats();
+      showMotivation(MOTIVATIONS[data.motivationIndex]);
+
+      state.mode = "break";
+      state.remaining = BREAK_SECONDS;
+      renderTimer();
+      // Rest starts automatically; the user can pause or reset anytime.
+      startRunning();
+    } else {
+      state.mode = "work";
+      state.remaining = WORK_SECONDS;
+      renderTimer();
+      timerSubEl.textContent = "انتهت الاستراحة. اكتب مهمة جلستك التالية بوضوح ثم ابدأ";
+      showMotivation("انتهت الاستراحة. مهمة واحدة واضحة جديدة، ثم 25 دقيقة من التركيز.");
+    }
+  }
+
+  function resetTimer() {
+    stopTicking();
+    state.running = false;
+    state.deadline = null;
+    state.mode = "work";
+    state.remaining = WORK_SECONDS;
+    taskErrorEl.hidden = true;
+    renderTimer();
+  }
+
+  function validateTask() {
+    var text = taskInputEl.value.trim();
+    if (!text) {
+      taskErrorEl.hidden = false;
+      taskInputEl.classList.remove("fa-shake");
+      void taskInputEl.offsetWidth; // restart shake animation
+      taskInputEl.classList.add("fa-shake");
+      taskInputEl.focus();
+      return false;
+    }
+    taskErrorEl.hidden = true;
+    data.focusTask = text;
+    saveData();
+    renderCurrentTask();
+    return true;
+  }
+
+  startPauseBtnEl.addEventListener("click", function () {
+    ensureAudio();
+    if (state.running) {
+      pauseRunning();
+      return;
+    }
+    if (state.mode === "work" && !validateTask()) return;
+    startRunning();
+  });
+
+  resetBtnEl.addEventListener("click", function () {
+    resetTimer();
+  });
+
+  bellPreviewBtnEl.addEventListener("click", function () {
+    ensureAudio();
+    playAlert(true);
+    bellPreviewBtnEl.classList.remove("fa-ringing");
+    void bellPreviewBtnEl.offsetWidth; // restart bell swing animation
+    bellPreviewBtnEl.classList.add("fa-ringing");
+    window.setTimeout(function () {
+      bellPreviewBtnEl.classList.remove("fa-ringing");
+    }, 2800);
+  });
+
+  taskInputEl.addEventListener("input", function () {
+    data.focusTask = taskInputEl.value;
+    saveData();
+    renderCurrentTask();
+    if (taskInputEl.value.trim()) taskErrorEl.hidden = true;
+  });
+
+  /* ---------------- To-do list ---------------- */
+  function makeTodoId() {
+    return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 9);
+  }
+
+  function renderTodos() {
+    todoListEl.innerHTML = "";
+    var remaining = 0;
+    data.todos.forEach(function (todo) {
+      if (!todo.done) remaining += 1;
+
+      var item = document.createElement("li");
+      item.className = "fa-todo-item" + (todo.done ? " is-done" : "");
+
+      var checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.className = "fa-todo-check";
+      checkbox.checked = !!todo.done;
+      checkbox.setAttribute("aria-label", "تحديد المهمة كمكتملة");
+      checkbox.addEventListener("change", function () {
+        todo.done = checkbox.checked;
+        saveData();
+        renderTodos();
+      });
+
+      var textEl = document.createElement("span");
+      textEl.className = "fa-todo-text";
+      textEl.textContent = todo.text;
+
+      var deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.className = "fa-todo-delete";
+      deleteBtn.setAttribute("aria-label", "حذف المهمة");
+      deleteBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+      deleteBtn.addEventListener("click", function () {
+        data.todos = data.todos.filter(function (t) { return t.id !== todo.id; });
+        saveData();
+        renderTodos();
+      });
+
+      item.appendChild(checkbox);
+      item.appendChild(textEl);
+      item.appendChild(deleteBtn);
+      todoListEl.appendChild(item);
+    });
+
+    todoEmptyEl.hidden = data.todos.length > 0;
+    if (data.todos.length > 0) {
+      todoCountEl.hidden = false;
+      todoCountEl.textContent = "متبقي " + remaining + " من " + data.todos.length + " مهام";
+    } else {
+      todoCountEl.hidden = true;
+    }
+  }
+
+  todoFormEl.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var text = todoInputEl.value.trim();
+    if (!text) {
+      todoInputEl.classList.remove("fa-shake");
+      void todoInputEl.offsetWidth;
+      todoInputEl.classList.add("fa-shake");
+      todoInputEl.focus();
+      return;
+    }
+    data.todos.unshift({ id: makeTodoId(), text: text, done: false });
+    saveData();
+    todoInputEl.value = "";
+    renderTodos();
+    todoInputEl.focus();
+  });
+
+  /* ---------------- Daily journal (one line, per-day) ---------------- */
+  var journalSaveTimer = null;
+  journalInputEl.addEventListener("input", function () {
+    data.journal[todayKey()] = journalInputEl.value;
+    saveData();
+    journalSavedEl.classList.add("fa-show");
+    if (journalSaveTimer !== null) window.clearTimeout(journalSaveTimer);
+    journalSaveTimer = window.setTimeout(function () {
+      journalSavedEl.classList.remove("fa-show");
+    }, 1600);
+  });
+
+  function renderJournal() {
+    journalInputEl.value = data.journal[todayKey()] || "";
+  }
+
+  /* ---------------- Midnight rollover while page stays open ---------------- */
+  window.setInterval(function () {
+    var key = todayKey();
+    if (key !== knownDateKey) {
+      knownDateKey = key;
+      renderStats();
+      renderJournalDate();
+      renderJournal();
+    }
+  }, 30000);
+
+  /* ---------------- Init ---------------- */
+  taskInputEl.value = data.focusTask || "";
+  renderCurrentTask();
+  renderStats();
+  renderTodos();
+  renderJournalDate();
+  renderJournal();
+  renderTimer();
+
+  var totalSessions = Object.keys(data.sessions).reduce(function (sum, k) {
+    return sum + (data.sessions[k] || 0);
+  }, 0);
+  if (totalSessions > 0 && data.motivationIndex >= 0 && data.motivationIndex < MOTIVATIONS.length) {
+    motivationEl.textContent = MOTIVATIONS[data.motivationIndex];
+  }
+
+  // Small testing/embedding handle (not used by the UI itself).
+  window.__focusApp = {
+    getState: function () {
+      return {
+        mode: state.mode,
+        remaining: state.remaining,
+        running: state.running,
+        sessionsToday: data.sessions[todayKey()] || 0,
+        streak: computeStreak(),
+        todos: data.todos.length,
+        focusTask: data.focusTask
+      };
+    },
+    finishCurrentPhase: finishCurrentPhase,
+    resetTimer: resetTimer,
+    playBell: function () { playAlert(true); },
+    getAudioState: function () {
+      return audioCtx ? audioCtx.state + "@" + audioCtx.currentTime.toFixed(2) : "none";
+    }
+  };
+})();
+</script>
+
+</body>
+</html>
